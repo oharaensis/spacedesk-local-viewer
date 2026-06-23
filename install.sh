@@ -36,7 +36,7 @@ ICON="$SCRIPT_DIR/site/img/Logo.png"
 # browsing and reliably opens fullscreen (no stray tabs, no public-viewer mixups).
 case "$BROWSER" in
   *opera*|*chrome*|*chromium*)
-    BROWSER_CMD="$BROWSER --user-data-dir=\"\$HOME/.config/spacedesk-kiosk-profile\" --no-first-run --no-default-browser-check --start-fullscreen \"$URL\"";;
+    BROWSER_CMD="$BROWSER --user-data-dir=\"\$HOME/.config/spacedesk-kiosk-profile\" --no-first-run --no-default-browser-check --start-maximized \"$URL\"";;
   *)
     BROWSER_CMD="$BROWSER --new-window \"$URL\"";;
 esac
