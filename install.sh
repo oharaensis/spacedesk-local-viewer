@@ -27,10 +27,26 @@ done
 chmod +x "$SCRIPT_DIR"/*.sh
 "$SCRIPT_DIR/fetch-viewer.sh" "$IP"
 
+URL="http://localhost:$PORT/index.html"
+BROWSER="$(command -v opera || command -v google-chrome || command -v chromium || command -v firefox || true)"
+ICON="$SCRIPT_DIR/site/img/Logo.png"
+
+# Build the launch command. For Chromium-family browsers (opera/chrome/chromium)
+# use a DEDICATED profile so the sub-display window is isolated from normal
+# browsing and reliably opens fullscreen (no stray tabs, no public-viewer mixups).
+case "$BROWSER" in
+  *opera*|*chrome*|*chromium*)
+    BROWSER_CMD="$BROWSER --user-data-dir=\"\$HOME/.config/spacedesk-kiosk-profile\" --no-first-run --no-default-browser-check --start-fullscreen \"$URL\"";;
+  *)
+    BROWSER_CMD="$BROWSER --new-window \"$URL\"";;
+esac
+# serve + keep screen awake + open the viewer (inner command; wrapped in sh -c below)
+INNER="D=\"$SCRIPT_DIR\"; \"\$D/serve.sh\" $PORT >/dev/null 2>&1 & sleep 1; setsid \"\$D/keepawake.sh\" >/dev/null 2>&1 & exec $BROWSER_CMD"
+
 AUTOSTART_DIR="$HOME/.config/autostart"
 mkdir -p "$AUTOSTART_DIR"
 
-# 1) the local web server
+# 1) the local web server (always autostarts at login)
 cat > "$AUTOSTART_DIR/spacedesk-viewer-server.desktop" <<EOF
 [Desktop Entry]
 Type=Application
@@ -42,15 +58,41 @@ X-GNOME-Autostart-enabled=true
 EOF
 echo "installed: $AUTOSTART_DIR/spacedesk-viewer-server.desktop"
 
-# 2) optional kiosk browser
+# 2) clickable launcher (app menu + Desktop): opens the viewer fullscreen,
+#    auto-connects, keeps the screen awake, isolated profile.
+APP_DIR="$HOME/.local/share/applications"; mkdir -p "$APP_DIR"
+make_launcher() {
+  cat > "$1" <<EOF
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=spacedesk Sub-display
+Comment=Open the local spacedesk viewer fullscreen (auto-connect, no screen lock)
+Exec=sh -c '$INNER'
+Icon=$ICON
+Terminal=false
+Categories=Utility;
+EOF
+}
+make_launcher "$APP_DIR/spacedesk-viewer.desktop"
+update-desktop-database "$APP_DIR" 2>/dev/null || true
+echo "installed: $APP_DIR/spacedesk-viewer.desktop"
+DESKTOP_DIR="$(xdg-user-dir DESKTOP 2>/dev/null || echo "$HOME/Desktop")"
+if [ -d "$DESKTOP_DIR" ]; then
+  make_launcher "$DESKTOP_DIR/spacedesk-subdisplay.desktop"
+  chmod +x "$DESKTOP_DIR/spacedesk-subdisplay.desktop"
+  gio set "$DESKTOP_DIR/spacedesk-subdisplay.desktop" metadata::trusted true 2>/dev/null || true
+  echo "installed: $DESKTOP_DIR/spacedesk-subdisplay.desktop (desktop icon)"
+fi
+
+# 3) optional: launch it automatically at login (full appliance)
 if [ "$KIOSK" = "1" ]; then
-  BROWSER="$(command -v opera || command -v google-chrome || command -v chromium || command -v firefox)"
   cat > "$AUTOSTART_DIR/spacedesk-viewer-kiosk.desktop" <<EOF
 [Desktop Entry]
 Type=Application
 Name=spacedesk viewer (kiosk)
 Comment=Open the spacedesk viewer fullscreen at login
-Exec=sh -c 'sleep 6; setsid "$SCRIPT_DIR/keepawake.sh" >/dev/null 2>&1 & exec $BROWSER --new-window --start-fullscreen "http://localhost:$PORT/index.html"'
+Exec=sh -c 'sleep 6; $INNER'
 Terminal=false
 X-GNOME-Autostart-enabled=true
 EOF

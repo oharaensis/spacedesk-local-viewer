@@ -32,7 +32,12 @@ cd spacedesk-viewer
 # open the browser to:  http://localhost:8899/index.html
 ```
 
-- `./install.sh` — fetch viewer + autostart the local server at login.
+`install.sh` also creates a **clickable launcher** (app menu + a Desktop icon
+"spacedesk Sub-display"). It opens the viewer **fullscreen in a dedicated browser
+profile** — isolated from your normal browsing, so you never accidentally end up
+on the public `viewer.spacedesk.net` (which goes red due to the policy above).
+
+- `./install.sh` — fetch viewer + autostart the local server at login + desktop icon.
 - `./install.sh --ip 192.168.1.57` — also auto-connect to that PC on page load.
 - `./install.sh --ip 192.168.1.57 --kiosk` — full appliance: boot → server →
   browser fullscreen → auto-connect. Just power on the machine.
