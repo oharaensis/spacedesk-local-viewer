@@ -53,6 +53,13 @@ Cinnamon, GNOME, KDE). Just `git clone` and run `./install.sh` there too. Set
 Requirements: `python3`, `curl`, and a browser. The Windows PC must be running
 the **spacedesk DRIVER (server)**, set to **ON**, on the **same LAN**.
 
+## No screen lock while in use
+
+`keepawake.sh` disables the X screensaver (which is what triggers `light-locker`
+on Mint/XFCE) for as long as a viewer browser is open, and restores it when the
+browser closes. The launchers and `--kiosk` autostart start it automatically.
+Run it standalone if you launch the browser yourself: `./keepawake.sh &`.
+
 ## Notes
 
 - Viewer assets are downloaded by `fetch-viewer.sh` and live in `site/`, which is

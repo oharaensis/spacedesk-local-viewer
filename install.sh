@@ -50,7 +50,7 @@ if [ "$KIOSK" = "1" ]; then
 Type=Application
 Name=spacedesk viewer (kiosk)
 Comment=Open the spacedesk viewer fullscreen at login
-Exec=sh -c 'sleep 6; $BROWSER --new-window --start-fullscreen "http://localhost:$PORT/index.html"'
+Exec=sh -c 'sleep 6; setsid "$SCRIPT_DIR/keepawake.sh" >/dev/null 2>&1 & exec $BROWSER --new-window --start-fullscreen "http://localhost:$PORT/index.html"'
 Terminal=false
 X-GNOME-Autostart-enabled=true
 EOF
