@@ -37,7 +37,8 @@ cd spacedesk-viewer
 profile** — isolated from your normal browsing, so you never accidentally end up
 on the public `viewer.spacedesk.net` (which goes red due to the policy above).
 
-- `./install.sh` — fetch viewer + autostart the local server at login + desktop icon.
+- `./install.sh` — fetch viewer + create the desktop/menu launcher. Nothing runs
+  at login; the launcher starts the local server on demand when you open it.
 - `./install.sh --ip 192.168.1.57` — also auto-connect to that PC on page load.
 - `./install.sh --ip 192.168.1.57 --kiosk` — full appliance: boot → server →
   browser fullscreen → auto-connect. Just power on the machine.
@@ -51,7 +52,7 @@ Run the server manually without rebooting:
 ## Using it on another Linux machine
 
 Yes — it's fully portable. The scripts use `$HOME` / their own directory, not
-hard-coded paths, and the autostart entry uses XDG autostart (works on XFCE,
+hard-coded paths, and the launcher uses XDG desktop entries (works on XFCE,
 Cinnamon, GNOME, KDE). Just `git clone` and run `./install.sh` there too. Set
 `--ip` to that location's Windows PC.
 

@@ -45,20 +45,11 @@ INNER="D=\"$SCRIPT_DIR\"; \"\$D/serve.sh\" $PORT >/dev/null 2>&1 & sleep 1; sets
 
 AUTOSTART_DIR="$HOME/.config/autostart"
 mkdir -p "$AUTOSTART_DIR"
+# Note: the local web server is NOT autostarted at login. The clickable launcher
+# below starts it on demand (serve.sh no-ops if it's already running), so nothing
+# runs until you actually open the sub-display.
 
-# 1) the local web server (always autostarts at login)
-cat > "$AUTOSTART_DIR/spacedesk-viewer-server.desktop" <<EOF
-[Desktop Entry]
-Type=Application
-Name=spacedesk viewer server
-Comment=Serves the local spacedesk HTML5 viewer (PNA workaround)
-Exec=$SCRIPT_DIR/serve.sh $PORT
-Terminal=false
-X-GNOME-Autostart-enabled=true
-EOF
-echo "installed: $AUTOSTART_DIR/spacedesk-viewer-server.desktop"
-
-# 2) clickable launcher (app menu + Desktop): opens the viewer fullscreen,
+# clickable launcher (app menu + Desktop): opens the viewer fullscreen,
 #    auto-connects, keeps the screen awake, isolated profile.
 APP_DIR="$HOME/.local/share/applications"; mkdir -p "$APP_DIR"
 make_launcher() {
@@ -85,7 +76,7 @@ if [ -d "$DESKTOP_DIR" ]; then
   echo "installed: $DESKTOP_DIR/spacedesk-subdisplay.desktop (desktop icon)"
 fi
 
-# 3) optional: launch it automatically at login (full appliance)
+# optional: launch it automatically at login (full appliance / --kiosk)
 if [ "$KIOSK" = "1" ]; then
   cat > "$AUTOSTART_DIR/spacedesk-viewer-kiosk.desktop" <<EOF
 [Desktop Entry]
@@ -103,5 +94,6 @@ echo
 echo "Setup complete."
 echo "  Local viewer URL : http://localhost:$PORT/index.html"
 [ -n "$IP" ] && echo "  Auto-connects to : $IP"
-echo "  Next login/boot  : server starts automatically."
-echo "  Start now without reboot:  $SCRIPT_DIR/serve.sh $PORT &"
+echo "  To use           : double-click the 'spacedesk Sub-display' icon"
+echo "                     (it starts the local server on demand; nothing runs at login)."
+[ "$KIOSK" = "1" ] && echo "  Kiosk            : will also open automatically at login."
